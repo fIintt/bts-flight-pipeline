@@ -5,6 +5,20 @@ build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv
+
+# Data files
+data/bronze/*
+data/rejected/*
+
+# Keep directory placeholders
+!data/bronze/README.md
+!data/bronze/.gitkeep
+!data/rejected/.gitkeep
+
+# Environment variables
+.env

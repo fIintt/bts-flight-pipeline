@@ -7,7 +7,9 @@ authors = [
     { name = "flint", email = "222283026+fIintt@users.noreply.github.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "polars>=2.2.0",
+]
 
 [project.scripts]
 bts-flight-pipeline = "bts_flight_pipeline:main"
