@@ -1,15 +1,17 @@
-# Python-generated files
+# Python
 __pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
-.pytest_cache/
-.ruff_cache/
+*.pyc
+.venv/
+.env
 
-# Virtual environments
-.venv
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Editor / OS
+.vscode/
+.DS_Store
 
 # Data files
 data/bronze/*
@@ -19,6 +21,3 @@ data/rejected/*
 !data/bronze/README.md
 !data/bronze/.gitkeep
 !data/rejected/.gitkeep
-
-# Environment variables
-.env
