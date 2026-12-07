@@ -6,7 +6,7 @@ from bts_flight_pipeline.ingestion.extractor import extract_csv
 
 def build_ddl(columns: list[str]) -> str:
     fields = [
-        ("load_id", "INTEGER NOT NULL REFERENCES ops.load_history (id)"),
+        ("_load_id", "INTEGER NOT NULL REFERENCES ops.load_history (id)"),
         ("_source_row", "INTEGER NOT NULL"),
     ] + [(f'"{col}"', "TEXT") for col in columns]
 
@@ -19,7 +19,7 @@ def build_ddl(columns: list[str]) -> str:
         "CREATE TABLE IF NOT EXISTS bronze.flights (\n"
         f"{body},\n"
         "\n"
-        "    PRIMARY KEY (load_id, _source_row)\n"
+        "    PRIMARY KEY (_load_id, _source_row)\n"
         ");\n"
     )
 
