@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: flights
+        columns:
+          - name: load_id
+            data_tests:
+              - not_null
+  - name: ops
+    schema: ops
+    tables:
+      - name: load_history

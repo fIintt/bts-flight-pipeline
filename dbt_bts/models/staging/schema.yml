@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_flights
+    columns:
+      - name: _load_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('ops', 'load_history')
+                field: id
+
+      - name: flight_date
+        data_tests:
+          - not_null
+
+      - name: airline_id
+        data_tests:
+          - not_null
