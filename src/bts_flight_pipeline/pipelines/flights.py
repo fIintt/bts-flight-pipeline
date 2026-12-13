@@ -19,9 +19,11 @@ logger = logging.getLogger(__name__)
 
 def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
     file_hash = hash_file(path)
+    
+    existing_load_id = already_loaded(conn, file_hash)
 
-    if already_loaded(conn, file_hash):
-        logger.info("Skipping %s: already loaded", path.name)
+    if existing_load_id:
+        logger.info("Skipped %s (ingested) [load_id=%s]", path.name, existing_load_id)
 
         return None
 
@@ -44,6 +46,6 @@ def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
 
         raise
 
-    logger.info("Loaded %s as #%s: %s rows", path.name, load_id, rows_loaded)
+    logger.info("Loaded %s (%s rows) [load_id=%s]", path.name, load_id, rows_loaded)
 
     return load_id

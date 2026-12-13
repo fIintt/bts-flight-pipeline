@@ -1,11 +1,11 @@
 import psycopg
 
 
-def already_loaded(conn: psycopg.Connection, file_hash: str) -> bool:
+def already_loaded(conn: psycopg.Connection, file_hash: str) -> int | None:
     row = conn.execute(
         """   
         SELECT
-            1
+            id
         FROM
             ops.load_history
         WHERE
@@ -15,7 +15,7 @@ def already_loaded(conn: psycopg.Connection, file_hash: str) -> bool:
         (file_hash,),
     ).fetchone()
 
-    return row is not None
+    return row[0] if row is not None else None
 
 
 def start_load(conn: psycopg.Connection, file_hash: str, file_name: str) -> int:
