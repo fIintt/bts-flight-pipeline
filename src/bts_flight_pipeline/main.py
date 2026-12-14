@@ -5,7 +5,7 @@ import sys
 
 from bts_flight_pipeline.config import BRONZE_DIR, SQL_DIR
 from bts_flight_pipeline.db import connect_postgres, initialize_postgres
-from bts_flight_pipeline.logging_config import setup_logging
+from bts_flight_pipeline.logging_config import configure_logging
 from bts_flight_pipeline.pipelines.flights import run_flight_pipeline
 from bts_flight_pipeline.utils import find_files
 
@@ -31,7 +31,7 @@ def main() -> int:
 
         return 1
 
-    setup_logging()
+    configure_logging()
 
     logger.info("Starting...")
 
