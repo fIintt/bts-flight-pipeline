@@ -11,5 +11,5 @@ def extract_csv(path: Path) -> pl.LazyFrame:
     return (
         lf.select(valid_columns)
         .with_row_index("_source_row", offset=1)
-        .with_columns(pl.col("_source_row").cast(pl.Int64))
+        .with_columns(pl.col("_source_row").cast(pl.Int32))
     )

@@ -14,6 +14,7 @@ from bts_flight_pipeline.loading.audit import (
     supersede_load,
 )
 from bts_flight_pipeline.loading.postgres import load_bronze_flights
+from bts_flight_pipeline.models import ValidationError
 from bts_flight_pipeline.utils import hash_file
 from bts_flight_pipeline.validation.flights import validate_flight_month
 
@@ -28,7 +29,7 @@ def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
 
     if existing_load_id is not None:
         logger.info(
-            "Skipped %s (ingested) [load_id=%s] [%.2fs]",
+            "Skipped %s (already ingested) [load_id=%s] [%.2fs]",
             path.name,
             existing_load_id,
             time.perf_counter() - start_time,
@@ -49,20 +50,40 @@ def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
             rows_loaded = load_bronze_flights(conn, lf)
 
             if rows_read != rows_loaded:
-                raise ValueError(
-                    f"Row count mismatch: {rows_read} read, {rows_loaded} loaded"
+                raise ValidationError(
+                    type="row count mismatch",
+                    message=f"Row count mismatch: {rows_read} read, {rows_loaded} loaded"
                 )
 
             supersede_load(conn, reporting_month, load_id)
             complete_load(conn, load_id, reporting_month, rows_read, rows_loaded)
 
-    except Exception as e:
-        fail_load(conn, load_id, str(e))
+    except ValidationError as err:
+        fail_load(conn, load_id, err.message)
 
         logger.error(
             "Rejected %s (%s) [%.2fs]",
             path.name,
-            str(e),
+            err.type,
+            time.perf_counter() - start_time,
+        )
+
+        raise
+
+    except Exception as e:
+        if isinstance(e, ValidationError):
+            type = e.type
+            message = e.message
+
+        else:
+            type = message = str(e)
+
+        fail_load(conn, load_id, message)
+
+        logger.error(
+            "Rejected %s (%s) [%.2fs]",
+            path.name,
+            type,
             time.perf_counter() - start_time,
         )
 

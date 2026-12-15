@@ -2,6 +2,8 @@ from datetime import date
 
 import polars as pl
 
+from bts_flight_pipeline.models import ValidationError
+
 
 def validate_flight_month(lf: pl.LazyFrame) -> date:
     pairs = (
@@ -19,8 +21,9 @@ def validate_flight_month(lf: pl.LazyFrame) -> date:
     column_months = set(pairs["column_month"].drop_nulls())
 
     if len(date_months) != 1 or date_months != column_months:
-        raise ValueError(
-            f"Inconsistent months: FlightDate={sorted(date_months)}, Year/Month={sorted(column_months)}"
+        raise ValidationError(
+            type="inconsistent months",
+            message=f"Inconsistent months: FlightDate={sorted(date_months)}, Year-Month={sorted(column_months)}",
         )
 
     return date.fromisoformat(f"{next(iter(date_months))}-01")

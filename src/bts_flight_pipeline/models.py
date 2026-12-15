@@ -8,3 +8,8 @@ class DatabaseSettings:
     host: str
     port: int
     name: str
+
+@dataclass
+class ValidationError(Exception):
+    type: str
+    message: str
