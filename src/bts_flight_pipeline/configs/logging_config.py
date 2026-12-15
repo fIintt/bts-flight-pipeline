@@ -28,6 +28,7 @@ def configure_logging(level: int = logging.INFO) -> None:
     handler = RichHandler(
         console=Console(theme=_LOGGING_THEME),
         highlighter=PipelineHighlighter(),
+        show_time=False,
         show_path=False,
         rich_tracebacks=True,
     )

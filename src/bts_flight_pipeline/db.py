@@ -3,7 +3,7 @@ from typing import LiteralString, cast
 
 import psycopg
 
-from bts_flight_pipeline.config import setup_database_settings
+from bts_flight_pipeline.configs.config import setup_database_settings
 
 
 def connect_postgres() -> psycopg.Connection:
@@ -17,7 +17,7 @@ def connect_postgres() -> psycopg.Connection:
         password=settings.password,
         connect_timeout=10,
         options="-c lock_timeout=10000",  # millisecond
-        autocommit=True, # Preserve failed runs
+        autocommit=True, # Preserve rejected runs
     )
 
 

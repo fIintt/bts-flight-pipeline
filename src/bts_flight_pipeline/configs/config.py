@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 from bts_flight_pipeline.models import DatabaseSettings
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 BRONZE_DIR = PROJECT_ROOT / "data" / "bronze"
 REJECTED_DIR = PROJECT_ROOT / "data" / "rejected"
