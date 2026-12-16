@@ -1,3 +1,4 @@
+import hashlib
 import logging
 from pathlib import Path
 import time
@@ -15,16 +16,23 @@ from bts_flight_pipeline.loading.audit import (
 )
 from bts_flight_pipeline.loading.postgres import load_bronze_flights
 from bts_flight_pipeline.models import ValidationError
-from bts_flight_pipeline.utils import hash_file
 from bts_flight_pipeline.validation.flights import validate_flight_month
 
 logger = logging.getLogger(__name__)
 
+def _hash_file(path: Path, chunk_size: int = 1 << 20) -> str:
+    sha256 = hashlib.sha256()
+
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(chunk_size), b""):
+            sha256.update(chunk)
+
+    return sha256.hexdigest()
 
 def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
     start_time = time.perf_counter()
 
-    file_hash = hash_file(path)
+    file_hash = _hash_file(path)
     existing_load_id = find_load(conn, file_hash)
 
     if existing_load_id is not None:

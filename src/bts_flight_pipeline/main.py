@@ -7,7 +7,6 @@ from bts_flight_pipeline.configs.config import BRONZE_DIR, SQL_DIR
 from bts_flight_pipeline.db import connect_postgres, initialize_postgres
 from bts_flight_pipeline.configs.logging_config import configure_logging
 from bts_flight_pipeline.pipelines.flights import run_flight_pipeline
-from bts_flight_pipeline.utils import find_files
 
 logger = logging.getLogger(__name__)
 
@@ -22,12 +21,15 @@ def main() -> int:
         default=BRONZE_DIR,
         help="A CSV file, or a folder of CSV files",
     )
-    args = parser.parse_args()
-
-    files = find_files(args.path)
+    path = parser.parse_args().path
+    
+    if path.is_file():
+        files = [path]
+    
+    files = sorted(path.glob("*.csv"))
 
     if not files:
-        logger.error("No CSV files found in %s", args.path)
+        logger.error("No CSV files found in %s", path)
 
         return 1
 
