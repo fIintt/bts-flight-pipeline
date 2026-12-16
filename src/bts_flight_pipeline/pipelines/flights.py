@@ -6,7 +6,9 @@ from pathlib import Path
 import polars as pl
 import psycopg
 
+from bts_flight_pipeline.configs.config import REJECTED_DIR
 from bts_flight_pipeline.ingestion.extractor import extract_csv
+from bts_flight_pipeline.ingestion.rejector import reject_file
 from bts_flight_pipeline.loading.audit import (
     complete_load,
     create_load,
@@ -77,6 +79,7 @@ def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
             reason = message = str(err)
 
         fail_load(conn, load_id, message)
+        reject_file(path, REJECTED_DIR, message)
 
         logger.error(
             "Rejected %s (%s) [%.2fs]",
