@@ -1,24 +1,25 @@
 import hashlib
 import logging
-from pathlib import Path
 import time
+from pathlib import Path
 
 import polars as pl
 import psycopg
 
 from bts_flight_pipeline.ingestion.extractor import extract_csv
 from bts_flight_pipeline.loading.audit import (
-    find_load,
+    complete_load,
     create_load,
     fail_load,
-    complete_load,
+    find_load,
     supersede_load,
 )
 from bts_flight_pipeline.loading.postgres import load_bronze_flights
-from bts_flight_pipeline.models import ValidationError
+from bts_flight_pipeline.models import PipelineError, ValidationError
 from bts_flight_pipeline.validation.flights import validate_flight_month
 
 logger = logging.getLogger(__name__)
+
 
 def _hash_file(path: Path, chunk_size: int = 1 << 20) -> str:
     sha256 = hashlib.sha256()
@@ -28,6 +29,7 @@ def _hash_file(path: Path, chunk_size: int = 1 << 20) -> str:
             sha256.update(chunk)
 
     return sha256.hexdigest()
+
 
 def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
     start_time = time.perf_counter()
@@ -59,43 +61,34 @@ def run_flight_pipeline(conn: psycopg.Connection, path: Path) -> int | None:
 
             if rows_read != rows_loaded:
                 raise ValidationError(
-                    type="row count mismatch",
-                    message=f"Row count mismatch: {rows_read} read, {rows_loaded} loaded"
+                    reason="row count mismatch",
+                    message=f"Row count mismatch: {rows_read} read, {rows_loaded} loaded",
                 )
 
             supersede_load(conn, reporting_month, load_id)
             complete_load(conn, load_id, reporting_month, rows_read, rows_loaded)
 
-    except ValidationError as err:
-        fail_load(conn, load_id, err.message)
-
-        logger.error(
-            "Rejected %s (%s) [%.2fs]",
-            path.name,
-            err.type,
-            time.perf_counter() - start_time,
-        )
-
-        raise
-
-    except Exception as e:
-        if isinstance(e, ValidationError):
-            type = e.type
-            message = e.message
+    except Exception as err:
+        if isinstance(err, ValidationError):
+            reason = err.reason
+            message = err.message
 
         else:
-            type = message = str(e)
+            reason = message = str(err)
 
         fail_load(conn, load_id, message)
 
         logger.error(
             "Rejected %s (%s) [%.2fs]",
             path.name,
-            type,
+            reason,
             time.perf_counter() - start_time,
         )
 
-        raise
+        if isinstance(err, PipelineError):
+            raise
+
+        raise PipelineError() from err
 
     logger.info(
         "Loaded %s (%s rows) [load_id=%s] [%.2fs]",

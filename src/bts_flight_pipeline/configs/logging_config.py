@@ -8,11 +8,11 @@ from rich.theme import Theme
 
 class PipelineHighlighter(RegexHighlighter):
     base_style = "pipeline."
-    highlights = [
+    highlights = (
         r"(?P<number>\b\d[\d,]*\b)",
         r"(?P<duration>\b\d+(?:\.\d+)?s\b)",
         r"(?P<load_id>\bload_id=\d+\b)",
-    ]
+    )
 
 
 _LOGGING_THEME = Theme(

@@ -1,15 +1,12 @@
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
-class DatabaseSettings:
-    user: str
-    password: str
-    host: str
-    port: int
-    name: str
+@dataclass
+class PipelineError(Exception):
+    pass
+
 
 @dataclass
-class ValidationError(Exception):
-    type: str
+class ValidationError(PipelineError):
+    reason: str
     message: str

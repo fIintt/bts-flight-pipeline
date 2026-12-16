@@ -11,8 +11,10 @@ dependencies = [
     "dbt-postgres>=1.11.0",
     "polars>=2.2.0",
     "psycopg[binary]>=3.3.9",
+    "pyright>=1.1.414",
     "python-dotenv>=1.2.4",
     "rich>=15.0.0",
+    "ruff>=0.17.7",
 ]
 
 [project.scripts]

@@ -22,7 +22,7 @@ def validate_flight_month(lf: pl.LazyFrame) -> date:
 
     if len(date_months) != 1 or date_months != column_months:
         raise ValidationError(
-            type="inconsistent months",
+            reason="inconsistent months",
             message=f"Inconsistent months: FlightDate={sorted(date_months)}, Year-Month={sorted(column_months)}",
         )
 
