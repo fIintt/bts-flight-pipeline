@@ -4,26 +4,49 @@ import polars as pl
 
 from bts_flight_pipeline.errors import ValidationError
 
+_MIN_YEAR = 1987  # BTS on-time performance data starts in 1987
+
 
 def validate_flight_month(lf: pl.LazyFrame) -> date:
-    pairs = (
-        lf.select(
-            pl.col("FlightDate").str.slice(0, 7).alias("date_month"),
-            (pl.col("Year") + pl.lit("-") + pl.col("Month").str.zfill(2)).alias(
-                "column_month"
-            ),
-        )
-        .unique()
-        .collect()
-    )
+    df = lf.select(
+        pl.col("Year").cast(pl.Int16, strict=False),
+        pl.col("Month").cast(pl.Int8, strict=False),
+    ).collect()
 
-    date_months = set(pairs["date_month"].drop_nulls())
-    column_months = set(pairs["column_month"].drop_nulls())
+    if df.height == 0:
+        raise ValidationError("file has no rows", reason="empty file")
 
-    if len(date_months) != 1 or date_months != column_months:
+    invalid_year = df["Year"].null_count()
+    invalid_month = df["Month"].null_count()
+
+    if invalid_year or invalid_month:
         raise ValidationError(
-            f"inconsistent months: FlightDate={sorted(date_months)}, Year-Month={sorted(column_months)}",
+            f"missing or unparseable values: Year={invalid_year}, Month={invalid_month}",
+            reason="malformed year/month",
+        )
+
+    years = df["Year"].unique().sort().to_list()
+    months = df["Month"].unique().sort().to_list()
+
+    if len(months) != 1:
+        raise ValidationError(
+            f"inconsistent months: Month={sorted(months)}",
             reason="inconsistent months",
         )
 
-    return date.fromisoformat(f"{next(iter(date_months))}-01")
+    if len(years) != 1:
+        raise ValidationError(
+            f"inconsistent years: Year={sorted(years)}",
+            reason="inconsistent years",
+        )
+
+    year = years[0]
+    month = months[0]
+
+    if not 1 <= month <= 12:
+        raise ValidationError(f"invalid month: Month={month}", reason="invalid month")
+
+    if not _MIN_YEAR <= year <= date.today().year:
+        raise ValidationError(f"invalid year: Year={year}", reason="invalid year")
+
+    return date(year, month, 1)
