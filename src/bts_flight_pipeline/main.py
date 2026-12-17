@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from bts_flight_pipeline.configs.config import BRONZE_DIR, PROJECT_ROOT, SQL_DIR
 from bts_flight_pipeline.configs.db import connect_postgres, initialize_postgres
 from bts_flight_pipeline.configs.logging_config import configure_logging
-from bts_flight_pipeline.models import PipelineError
+from bts_flight_pipeline.errors import PipelineError
 from bts_flight_pipeline.pipelines.flights import run_flight_pipeline
 
 logger = logging.getLogger(__name__)

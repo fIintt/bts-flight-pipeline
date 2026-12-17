@@ -1,3 +1,3 @@
-CREATE SCHEMA IF NOT EXISTS bronze;
+create schema if not exists bronze;
 
-CREATE SCHEMA IF NOT EXISTS ops;
+create schema if not exists ops;

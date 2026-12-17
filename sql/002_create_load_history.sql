@@ -1,31 +1,31 @@
-CREATE TABLE IF NOT EXISTS ops.load_history (
-    id              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    file_hash       TEXT NOT NULL,
-    file_name       TEXT NOT NULL,
-    reporting_month DATE,
-    status          TEXT NOT NULL
-                        CHECK (status IN ('running', 'active', 'rejected', 'superseded')),
-    rows_read       INTEGER DEFAULT 0,
-    rows_loaded     INTEGER DEFAULT 0,
-    rows_rejected   INTEGER DEFAULT 0,
-    started_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    finished_at     TIMESTAMPTZ,
-    error_message   TEXT,
+create table if not exists ops.load_history (
+    id              integer generated always as identity primary key,
+    file_hash       text not null,
+    file_name       text not null,
+    reporting_month date,
+    status          text not null
+                        check (status in ('running', 'active', 'rejected', 'superseded')),
+    rows_read       integer default 0,
+    rows_loaded     integer default 0,
+    rows_rejected   integer default 0,
+    started_at      timestamptz not null default now(),
+    finished_at     timestamptz,
+    error_message   text,
 
-    CONSTRAINT chk_error_message_matches_status
-        CHECK (
-            (status = 'rejected' AND error_message IS NOT NULL)
-            OR (status <> 'rejected' AND error_message IS NULL)
+    constraint chk_error_message_matches_status
+        check (
+            (status = 'rejected' and error_message is not null)
+            or (status <> 'rejected' and error_message is null)
         ),
 
-    CONSTRAINT chk_reporting_month_required
-        CHECK (status IN ('running', 'rejected') OR reporting_month IS NOT NULL)
+    constraint chk_reporting_month_required
+        check (status in ('running', 'rejected') or reporting_month is not null)
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_active_file_hash
-    ON ops.load_history (file_hash)
-        WHERE status = 'active';
+create unique index if not exists uq_active_file_hash
+    on ops.load_history (file_hash)
+        where status = 'active';
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_active_reporting_month
-    ON ops.load_history (reporting_month)
-        WHERE status = 'active';
+create unique index if not exists uq_active_reporting_month
+    on ops.load_history (reporting_month)
+        where status = 'active';
