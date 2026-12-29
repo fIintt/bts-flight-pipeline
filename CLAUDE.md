@@ -6,8 +6,8 @@ ELT pipeline for BTS Reporting Carrier On-Time Performance data: monthly CSVs ar
 
 ```bash
 uv sync                                        # install dependencies
-uv run python -m bts_flight_pipeline.main      # load all CSVs in data/bronze
-uv run python -m bts_flight_pipeline.main --path <file-or-folder>
+uv run bts-flight-pipeline                     # load all CSVs in data/bronze
+uv run bts-flight-pipeline --path <file-or-folder>
 uv run --env-file .env dbt run --project-dir dbt_bts --profiles-dir dbt_bts
 uv run --env-file .env dbt test --project-dir dbt_bts --profiles-dir dbt_bts
 uv run ruff check .

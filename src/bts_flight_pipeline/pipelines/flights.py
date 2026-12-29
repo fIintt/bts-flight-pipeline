@@ -7,7 +7,7 @@ import polars as pl
 import psycopg
 
 from bts_flight_pipeline.configs.config import REJECTED_DIR
-from bts_flight_pipeline.errors import map_exceptions
+from bts_flight_pipeline.errors import PipelineError, ValidationError, map_exceptions
 from bts_flight_pipeline.ingestion.extractor import extract_csv
 from bts_flight_pipeline.ingestion.rejector import reject_file
 from bts_flight_pipeline.loading.audit import (
@@ -18,7 +18,6 @@ from bts_flight_pipeline.loading.audit import (
     supersede_load,
 )
 from bts_flight_pipeline.loading.postgres import load_bronze_flights
-from bts_flight_pipeline.errors import PipelineError, ValidationError
 from bts_flight_pipeline.validation.flights import validate_flight_month
 
 logger = logging.getLogger(__name__)

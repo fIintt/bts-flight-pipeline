@@ -1,7 +1,7 @@
-from contextlib import contextmanager
 import re
+from collections.abc import Generator
+from contextlib import contextmanager
 from textwrap import shorten
-from typing import Generator
 
 import polars as pl
 import psycopg
